@@ -7,7 +7,7 @@
 #      include/report.h           只读
 #      include/battle.h           只读
 #      src/main.cpp               只读            这四个只读都不作更改，也不允许更改
-#      include/robot.h            ← 你要写
+#      include/robot.h            Completed
 #      src/robot.cpp              ← 你要写
 #      include/enemy.h            ← 你要写
 #      src/enemy.cpp              ← 你要写
