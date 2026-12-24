@@ -7,14 +7,12 @@
 namespace abyss {
 
 // 在这里声明你的敌人类型
-
-	//哥布林
-	class gob1 :public Unit {
+	class BaseEnemy:public Unit {
 		int Resistance_;
 		double PyRst_;//物理抗性
 	public:
-		gob1(std::string id, std::string name, int hp, int atk):
-			Unit("gob1","哥布林",55,16),Resistance_(0),PyRst_(0.0){ }
+		BaseEnemy(std::string id, std::string name, int hp, int atk,int Resistance,double PyRst) :
+			Unit(id, name , hp, atk), Resistance_(Resistance), PyRst_(PyRst) { }
 
 		int Power() const override;
 		void OnTurn(BattleContext& ctx) override;
@@ -22,52 +20,18 @@ namespace abyss {
 		bool IsHero() const override { return false; }
 	};
 
-	class gob2 :public Unit {
-		int Resistance_;
-		double PyRst_;
+	//哥布林
+	class Goblin :public BaseEnemy {
 	public:
-		gob2(std::string id, std::string name, int hp, int atk) :
-			Unit("gob1", "哥布林", 55, 16), Resistance_(0), PyRst_(0.0) { }
-
-		int Power() const override;
-		void OnTurn(BattleContext& ctx) override;
-
-		bool IsHero() const override { return false; }
+		Goblin(std::string id, std::string name, int hp, int atk):
+			BaseEnemy(id ,"哥布林",55,16,0,0.0){ }
 	};
 
 	//骷髅射手
-	class a1 :public Unit {
-		int Resistance_;
-		double PyRst_;
+	class SkelArcher :public BaseEnemy{
 	public:
-		a1(std::string id,std::string name,int hp,int atk):
-			Unit("a1","骷髅射手",40,12),Resistance_(0),PyRst_(0.0){ }
-		bool IsHero() const override { return false; }
-	};
-
-	class a2 :public Unit {
-		int Resistance_;
-		double PyRst_;
-	public:
-		a2(std::string id, std::string name, int hp, int atk) :
-			Unit("a1", "骷髅射手", 40, 12), Resistance_(0), PyRst_(0.0) { }
-
-		int Power() const override;
-		void OnTurn(BattleContext& ctx) override;
-
-		bool IsHero() const override { return false; }
-	};
-
-	class a3 :public Unit {
-		int Resistance_;
-		double PyRst_;
-	public:
-		a3(std::string id, std::string name, int hp, int atk) :
-			Unit("a1", "骷髅射手", 40, 12), Resistance_(0), PyRst_(0.0) { }
-
-		int Power() const override;
-		void OnTurn(BattleContext& ctx) override;
-
+		SkelArcher(std::string id,std::string name,int hp,int atk):
+			BaseEnemy(id ,"骷髅射手",40,12,0,0.0){ }
 		bool IsHero() const override { return false; }
 	};
 
