@@ -4,6 +4,9 @@
 #include "robot.h"
 #include "stages.h"
 #include "report.h"
+#include "enemy.h"
+#include <vector>
+#include <memory>
 
 namespace abyss {
 
@@ -22,19 +25,100 @@ namespace abyss {
 
 		// 在敌方阵营加入一个单位（会立即输出 SPAWN）
 		void SpawnEnemy(const std::string& id, const std::string& name,int hp, int atk) 
-		override {}
+		override {
+			auto it = std::make_shared<SumSkel>(id, name, hp, atk, 0, 0.0);
+			army_.Add(it);
+			it->Announce();
+		}
 
 		// 加入一个你已经构造好的敌方单位（用于需要特殊行为的召唤物）
-		void SpawnEnemyUnit(std::shared_ptr<class Unit> unit) override {}
+		void SpawnEnemyUnit(std::shared_ptr<class Unit> unit) override {
+			if (!unit) return;
+			army_.Add(unit);
+			unit->Announce();
+		}
 
 		// 让某个单位石化若干回合（石化期间不能行动，但仍会被攻击）
-		void Petrify(const std::string& unit_id, int turns) override {}
+		void Petrify(const std::string& unit_id, int turns) override {
+			auto heroes = AliveOf(true);
+			
+			//找要被石化的单位
+			auto it = std::find_if(heroes.begin(), heroes.end(), [unit_id](const auto& a) {
+				return a->Id() == std::move(unit_id) });
+
+
+		}
 	};
 
 	void RunAllStages() {
-		//主循环
-		while (true) {
+		//第一关
+		{
+			BattleField field;//引入当前战场
+			StageMark(1, "腐化前哨");
+			Level1(field.army());
 
+			//主循环
+			while (true) {
+				//英雄方我方
+				auto heroes = field.AliveOf(true);
+				if (heroes.empty()) break;
+
+				for (auto per : heroes) {
+					if (per->Alive()) per->OnTurn(field);
+				}
+
+				//敌方
+				auto enemies = field.AliveOf(false);
+				if (enemies.empty()) break;
+
+				for (auto per : enemies) {
+					if (per->Alive()) per->OnTurn(field);
+				}
+			}
+
+			//能来到这主循环就完了，一定有一方无人，判断
+			auto heroes = field.AliveOf(true);
+
+			if (heroes.empty()) {
+				std::cout << "LOSE\n";
+				return;//游戏结束
+			}
 		}
+		
+		//第二关
+		{
+			BattleField field;
+			StageMark(2, "深渊召唤");
+			Level2(field.army());
+
+			//主循环
+			while (true) {
+				//英雄方我方
+				auto heroes = field.AliveOf(true);
+				if (heroes.empty()) break;
+
+				for (auto per : heroes) {
+					if (per->Alive()) per->OnTurn(field);
+				}
+
+				//敌方
+				auto enemies = field.AliveOf(false);
+				if (enemies.empty()) break;
+
+				for (auto per : enemies) {
+					if (per->Alive()) per->OnTurn(field);
+				}
+			}
+
+			//能来到这主循环就完了，一定有一方无人，判断
+			auto heroes = field.AliveOf(true);
+
+			if (heroes.empty()) {
+				std::cout << "LOSE\n";
+				return;//游戏结束
+			}
+		}
+
+
 	}
 }  // namespace abyss

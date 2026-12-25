@@ -9,8 +9,11 @@ namespace abyss {
 
 // 在这里声明你的三个我方单位类
 	class BaseHero :public Unit {
+	private:
 		int res_;
 	public:
+		bool petrified_ = false;//默认没有
+
 		BaseHero(std::string id, std::string name, int hp, int atk, int res) :
 			Unit(id , name , hp , atk), res_(res) {
 		}
@@ -19,7 +22,9 @@ namespace abyss {
 		void OnTurn(BattleContext& ctx) override;
 
 		bool IsHero() const override { return true; }
-		
+
+		bool Petrified() { return petrified_; }
+
 		//受伤函数
 		int TakeDamage(int damage) override{
 			const int real = std::max(damage - res_, 0);

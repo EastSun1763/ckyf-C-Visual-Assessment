@@ -1,9 +1,12 @@
 .vs/
 build/
 out/
+Tasklist/
 stage1/
 stage2/
 stage3/
 stage4/
 stage5/
 stage6/
+tools/
+legion1/MyCode/reference_events.txt
