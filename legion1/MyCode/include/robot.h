@@ -12,7 +12,7 @@ namespace abyss {
 	private:
 		int res_;
 	public:
-		bool petrified_ = false;//默认没有
+		int PetrRemain_ = 0;//默认没有
 
 		BaseHero(std::string id, std::string name, int hp, int atk, int res) :
 			Unit(id , name , hp , atk), res_(res) {
@@ -22,8 +22,6 @@ namespace abyss {
 		void OnTurn(BattleContext& ctx) override;
 
 		bool IsHero() const override { return true; }
-
-		bool Petrified() { return petrified_; }
 
 		//受伤函数
 		int TakeDamage(int damage) override{
@@ -53,10 +51,24 @@ namespace abyss {
 	class Teammate3 :public BaseHero {
 		int HealthUp_;
 	public:
+		int turns_ = 0;
 		Teammate3(std::string id, std::string name, int hp, int atk, int res) :
 			BaseHero(std::move(id), std::move(name), hp, atk, res) ,HealthUp_(15){ }
 
 		void OnTurn(BattleContext& ctx) override {
+			turns_++;
+
+			//解除石化
+			auto heroes = ctx.AliveOf(true);
+
+			for (auto per : heroes) {
+				if (dynamic_cast<BaseHero*>(per)->PetrRemain_) {
+					dynamic_cast<BaseHero*>(per)->PetrRemain_ = 0;
+					Msg("艾琳净化了被石化的同伴。");
+					return;
+				}
+			}
+
 			//治疗
 			auto Aunits = ctx.AliveOf(true);
 

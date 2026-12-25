@@ -8,10 +8,11 @@
 namespace abyss {
 
 // 在这里声明你的敌人类型
-	class BaseEnemy:public Unit {
+	class BaseEnemy:public Unit {	
 		int res_;
-		double Pyres_;//物理抗性
 	public:
+		double Pyres_;//物理抗性
+
 		BaseEnemy(std::string id, std::string name, int hp, int atk,int res,double Pyres) :
 			Unit(id, name , hp, atk), res_(res), Pyres_(Pyres) { }
 
@@ -112,19 +113,42 @@ namespace abyss {
 		double ownres_[3] = { 0.5,0.0,0.1 };
 
 		int cycturns_ = 0;
-		int form_ = 1;
-
+		int form_ = 0;
+	public:
 		AbyssDragon(std::string id, std::string name, int hp, int atk, int res, double Pyres) :
 			BaseEnemy(std::move(id), std::move(name), hp, atk, res, Pyres) {
 		}
 
 		void OnTurn(BattleContext& ctx) override {
 			//数据重算
-			cycturns_ = (cycturns_ < 4) ? cycturns_ + 1 : cycturns_ + 1 / 4;
-			form_ = (cycturns_ == 4) ? form_ : form + 1;
+			cycturns_++;
+			if (cycturns_ == 4) {//换形态
+				cycturns_ = 0;
+				form_ = (form_ + 1) % 3;
+				
+				Msg("巨龙切换为" + forms_ [form_] + "形态。");
+				
+				//石化
+				auto Aunits = ctx.AliveOf(true);
 
+				auto it = std::min_element(Aunits.begin(), Aunits.end(), [](const Unit* a, const Unit* b) {
+					return a->Hp() > b->Hp();});
+				if (it != Aunits.end()) {
+					ctx.Petrify((*it)->Id(),2);
+				}
+			}
+
+			Pyres_ = ownres_[form_];
 			
+			//普攻
+			BaseEnemy::OnTurn(ctx);
 		}
+
+		int Power() const override {
+			return int(atk_ * times_[form_]);
+		}
+
+		
 	};
 
 }  // namespace abyss

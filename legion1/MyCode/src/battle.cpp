@@ -40,13 +40,19 @@ namespace abyss {
 
 		// 让某个单位石化若干回合（石化期间不能行动，但仍会被攻击）
 		void Petrify(const std::string& unit_id, int turns) override {
-			auto heroes = AliveOf(true);
+			for (auto test : AliveOf(true)) {
+				if (test->Id() == unit_id) {
+					if (auto* it = dynamic_cast<BaseHero*>(test)) {
+						it->petrified_ = true;
+						it->PetrRemain_ = turns;
+
+						Msg(it->Name()+"被石化.");
+					}
+				}
+			}
 			
 			//找要被石化的单位
-			auto it = std::find_if(heroes.begin(), heroes.end(), [unit_id](const auto& a) {
-				return a->Id() == std::move(unit_id) });
-
-
+			
 		}
 	};
 
@@ -119,6 +125,44 @@ namespace abyss {
 			}
 		}
 
+		//第三关
+		{
+			BattleField field;
+			StageMark(3, "深渊巨龙");
+			Level3(field.army());
 
+			//主循环
+			while (true) {
+				//英雄方我方
+				auto heroes = field.AliveOf(true);
+				if (heroes.empty()) break;
+
+				for (auto per : heroes) {
+					if (per->Alive()&&!dynamic_cast<BaseHero*>(per)->PetrRemain_) per->OnTurn(field);
+					else if (dynamic_cast<BaseHero*>(per)->PetrRemain_) {
+						//跳过
+						dynamic_cast<BaseHero*>(per)->PetrRemain_--;
+					}
+				}
+
+				//敌方
+				auto enemies = field.AliveOf(false);
+				if (enemies.empty()) break;
+
+				for (auto per : enemies) {
+					if (per->Alive()) per->OnTurn(field);
+				}
+			}
+
+			//能来到这主循环就完了，一定有一方无人，判断
+			auto heroes = field.AliveOf(true);
+
+			if (heroes.empty()) {
+				std::cout << "LOSE\n";
+				return;//游戏结束
+			}		
+		}
+		std::cout << "Win!\n";
+		return;//游戏胜利
 	}
 }  // namespace abyss
