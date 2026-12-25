@@ -77,24 +77,18 @@ namespace abyss {
 				}
 			}
 
-			//治疗
 			auto Aunits = ctx.AliveOf(true);
-
-			bool Injured=false;//默认没人受伤
+			std::vector<Unit*> hurt;
 			for (auto test : Aunits) {
-				if (test->Hp() < test->MaxHp()) {
-					Injured = true;
-					break;
-				}
-				Injured = false;
+				if (test != this && test->Hp() < test->MaxHp())
+					hurt.push_back(test);
 			}
-
-			if (Injured) {
-				auto it = std::min_element(Aunits.begin(), Aunits.end(), [](const Unit* a, const Unit* b) {
-					return (a->MaxHp()-a->Hp()) > (b->MaxHp()-b->Hp());});
-				if (it != Aunits.end()) {
-					(*it)->Heal(HealthUp_);
-				}
+			if (!hurt.empty()) {
+				auto it = std::min_element(hurt.begin(), hurt.end(),
+					[](const Unit* a, const Unit* b) {
+						return (a->MaxHp() - a->Hp()) > (b->MaxHp() - b->Hp());
+					});
+				(*it)->Heal(HealthUp_);
 			}
 		};
 	};

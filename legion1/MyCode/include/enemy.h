@@ -164,7 +164,7 @@ namespace abyss {
 				//精灵祝福，偷懒写在这里
 				
 				//免疫侵蚀
-				it->to_infect_ = false;
+				//it->to_infect_ = false;//注释掉
 			}
 
 			//数据重算

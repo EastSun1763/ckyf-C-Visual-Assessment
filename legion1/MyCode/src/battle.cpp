@@ -146,12 +146,14 @@ namespace abyss {
 				auto heroes = field.AliveOf(true);
 				if (heroes.empty()) break;
 
-				for (auto per : heroes) {
-					if (per->Alive()&&!dynamic_cast<BaseHero*>(per)->PetrRemain_) per->OnTurn(field);
-					else if (dynamic_cast<BaseHero*>(per)->PetrRemain_) {
-						//跳过
-						dynamic_cast<BaseHero*>(per)->PetrRemain_--;
+				for (Unit* per : heroes) {
+					if (!per->Alive()) continue;
+					auto* test = dynamic_cast<BaseHero*>(per);
+					if (test->PetrRemain_ > 0) {
+						test->PetrRemain_--;
+						if (test->PetrRemain_ > 0) continue;
 					}
+					per->OnTurn(field);
 				}
 
 				//敌方
