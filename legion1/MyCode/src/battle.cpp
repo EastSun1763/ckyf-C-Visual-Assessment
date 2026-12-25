@@ -43,10 +43,9 @@ namespace abyss {
 			for (auto test : AliveOf(true)) {
 				if (test->Id() == unit_id) {
 					if (auto* it = dynamic_cast<BaseHero*>(test)) {
-						it->petrified_ = true;
 						it->PetrRemain_ = turns;
 
-						Msg(it->Name()+"被石化.");
+						Msg(it->Name()+"被石化。");
 					}
 				}
 			}
@@ -133,6 +132,16 @@ namespace abyss {
 
 			//主循环
 			while (true) {
+				//精灵祝福
+				if (field.army().Find("soul") != nullptr) {
+
+					//治疗
+					auto Aunits = field.AliveOf(true);
+
+					for (auto test : Aunits) if (test->Hp() < test->MaxHp()) test->Heal(12);
+				}
+				
+
 				//英雄方我方
 				auto heroes = field.AliveOf(true);
 				if (heroes.empty()) break;
@@ -162,7 +171,7 @@ namespace abyss {
 				return;//游戏结束
 			}		
 		}
-		std::cout << "Win!\n";
+		std::cout << "WIN\n";
 		return;//游戏胜利
 	}
 }  // namespace abyss

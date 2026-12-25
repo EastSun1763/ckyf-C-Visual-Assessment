@@ -102,5 +102,7 @@ namespace abyss {
 		dragon->Announce();
 
 		army.Add(dragon);
+
+		Msg("巨龙盘踞在深处。");
 	}
 }  // namespace abyss

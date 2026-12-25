@@ -3,6 +3,7 @@
 #define ENEMY_H_
 
 #include "unit.h"
+#include "robot.h"
 #include <cmath>
 
 namespace abyss {
@@ -105,6 +106,31 @@ namespace abyss {
 		}
 	};
 
+	//龙灵
+	class DragonSoul :public BaseEnemy {
+	public:
+		bool to_infect_ = true;
+
+		DragonSoul(std::string id, std::string name, int hp, int atk, int res, double Pyres) :
+			BaseEnemy(std::move(id), std::move(name), hp, atk, res, 0.3) {
+		}
+
+		void OnTurn(BattleContext& ctx) override {
+			//灵魂侵蚀
+			if (to_infect_) {
+				auto heroes = ctx.AliveOf(true);
+
+				for (auto test : heroes) {
+					auto temp = dynamic_cast<BaseHero*>(test);
+					int actual = temp->Infected(20);
+					Attack(Id(), temp->Id(), actual);
+					if (!temp->Alive()) Die(temp->Id());
+				}
+			}
+			
+		}
+	};
+
 	//深渊巨龙
 	class AbyssDragon :public BaseEnemy {
 	private:
@@ -114,12 +140,33 @@ namespace abyss {
 
 		int cycturns_ = 0;
 		int form_ = 0;
+
+		bool to_attack_ = true;//默认攻击
+		bool soul_spawned_ = false;
 	public:
 		AbyssDragon(std::string id, std::string name, int hp, int atk, int res, double Pyres) :
 			BaseEnemy(std::move(id), std::move(name), hp, atk, res, Pyres) {
 		}
 
 		void OnTurn(BattleContext& ctx) override {
+			//召唤
+			if (hp_ <= 0.25 * max_hp_ && !soul_spawned_) {
+				Msg("巨龙的身躯裂开，龙灵从中浮现。");
+				Heal(max_hp_ - hp_);
+
+				auto it = std::make_shared<DragonSoul>("soul", "龙灵", 90, 28, 0, 0.3);
+				ctx.SpawnEnemyUnit(it);
+
+				to_attack_ = false;
+				soul_spawned_ = true;
+
+
+				//精灵祝福，偷懒写在这里
+				
+				//免疫侵蚀
+				it->to_infect_ = false;
+			}
+
 			//数据重算
 			cycturns_++;
 			if (cycturns_ == 4) {//换形态
@@ -141,14 +188,12 @@ namespace abyss {
 			Pyres_ = ownres_[form_];
 			
 			//普攻
-			BaseEnemy::OnTurn(ctx);
+			if(to_attack_) BaseEnemy::OnTurn(ctx);
 		}
 
 		int Power() const override {
 			return int(atk_ * times_[form_]);
 		}
-
-		
 	};
 
 }  // namespace abyss

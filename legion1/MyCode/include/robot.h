@@ -3,6 +3,7 @@
 #define ROBOT_H_
 
 #include "unit.h"
+#include "report.h"
 #include <memory>
 
 namespace abyss {
@@ -27,6 +28,13 @@ namespace abyss {
 		int TakeDamage(int damage) override{
 			const int real = std::max(damage - res_, 0);
 			const int actual = std::min(real, hp_);
+			hp_ -= actual;
+			return actual;
+		}
+
+		//灵魂侵蚀函数
+		int Infected(int inf) {
+			const int actual = std::min(hp_, inf);
 			hp_ -= actual;
 			return actual;
 		}

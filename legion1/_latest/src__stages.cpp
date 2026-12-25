@@ -82,4 +82,27 @@ namespace abyss {
 		//旁白
 		Msg("深渊法师在裂缝里念咒。");
 	}
+
+	void Level3(AliveTable& army) {
+		//我方
+		auto warrior = std::make_shared<Teammate1>("warrior", "卡尔文", 150, 24, 2);
+		auto shield = std::make_shared<Teammate2>("shield", "布莱恩", 180, 11, 4);
+		auto cleric = std::make_shared<Teammate3>("cleric", "艾琳", 130, 4, 0);
+
+		warrior->Announce();
+		shield->Announce();
+		cleric->Announce();
+
+		army.Add(warrior);
+		army.Add(shield);
+		army.Add(cleric);
+
+		//敌方
+		auto dragon = std::make_shared<AbyssDragon>("dragon", "深渊巨龙", 360, 32, 0, 0.5);
+		dragon->Announce();
+
+		army.Add(dragon);
+
+		Msg("巨龙盘踞在深处。");
+	}
 }  // namespace abyss

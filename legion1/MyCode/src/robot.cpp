@@ -9,6 +9,7 @@ namespace abyss {
 		if (AUEnemy.empty()) return;
 		else{
 			Unit* target = AUEnemy.front();			
+			auto temp = dynamic_cast<BaseHero*>(target);
 
 			//拿到伤害
 			int raw=Power();
